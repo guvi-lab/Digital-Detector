@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Detective — Misi Menjadi Detektif Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ocean:#263B50; --slate:#40566B; --teal:#2A9D8F; --aqua:#78C6C0;
+  --ivory:#F4F1E8; --mist:#E7EFF4; --white:#FFFFFF;
+  --gold:#E9B95B; --coral:#E98978;
+  --success:#2E9D70; --warning:#D99B35; --error:#D96C68; --info:#4883B5;
+  --font-head:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+  --font-body:'Inter','Segoe UI',system-ui,sans-serif;
+  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-pill:999px;
+  --shadow:0 1px 2px rgba(38,59,80,.06),0 4px 14px rgba(38,59,80,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--ivory);color:var(--ocean);line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,h4{font-family:var(--font-head);color:var(--ocean);line-height:1.15;font-weight:700}
+h1{font-size:clamp(2rem,4.2vw,3.1rem);letter-spacing:-.01em}
+h2{font-size:1.45rem;font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{color:var(--slate)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px;border-radius:6px}
+
+/* ---------- Top bar ---------- */
+.topbar{background:var(--mist);border-bottom:1px solid #cfdbe4;position:sticky;top:0;z-index:20}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:700;line-height:1;font-size:1.02rem}
+.logo small{display:block;font-size:inherit;color:var(--teal)}
+.nav{display:flex;gap:6px;margin:0 auto}
+.nav a{padding:6px 12px;border-radius:var(--r-pill);font-size:.92rem;color:var(--slate);font-weight:500}
+.nav a:hover{color:var(--ocean)}
+.nav a.on{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal);border-radius:0}
+.menu-btn{display:none}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:var(--r-pill);font-family:var(--font-head);font-weight:600;font-size:.95rem;transition:transform .12s,background .15s,box-shadow .15s}
+.btn-primary{background:var(--aqua);color:var(--ocean)}
+.btn-primary:hover{background:#68bab3}
+.btn-primary:active{transform:translateY(1px)}
+.btn-white{background:var(--white);color:var(--ocean);box-shadow:var(--shadow)}
+.btn-white:hover{background:#f7fafc}
+.btn-dark{background:var(--ocean);color:var(--white)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:6px 16px;font-size:.85rem}
+
+/* ---------- Layout ---------- */
+.shell{flex:1;display:flex;max-width:none}
+.sidebar{width:220px;flex:none;background:var(--mist);border-right:1px solid #cfdbe4;padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.side-label{font-size:.68rem;font-weight:600;letter-spacing:.08em;color:var(--slate);margin:0 8px 8px}
+.side-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-pill);font-size:.92rem;font-weight:500;color:var(--slate)}
+.side-link:hover{background:rgba(255,255,255,.6)}
+.side-link.on{background:var(--aqua);color:var(--ocean)}
+.side-prog{margin-top:22px;padding:0 8px}
+.side-prog b{font-size:.78rem;display:block;margin-bottom:6px}
+.side-prog small{font-size:.74rem;color:var(--slate)}
+.bar{height:8px;background:#d3e1e9;border-radius:var(--r-pill);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--teal);border-radius:inherit;transition:width .5s ease}
+.main{flex:1;min-width:0;padding:30px 36px 60px}
+.wrap{max-width:1040px;margin:0 auto}
+.public .wrap{max-width:1040px}
+.crumb{font-size:.78rem;color:var(--slate);margin-bottom:16px}
+.crumb a:hover{color:var(--teal)}
+.step-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.chip{display:inline-block;padding:3px 12px;border-radius:var(--r-pill);font-size:.74rem;font-weight:600;background:var(--aqua);color:var(--ocean);white-space:nowrap}
+.chip-light{background:var(--white);border:1px solid #cfdbe4;color:var(--slate)}
+.chip-mist{background:var(--mist);color:var(--slate)}
+.step-row .bar{width:150px}
+.lead{max-width:640px;margin:12px 0 26px;font-size:1.02rem}
+.grid2{display:grid;grid-template-columns:1fr 280px;gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2e{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--white);border-radius:var(--r-md);padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:10px 0 6px}
+.card p{font-size:.87rem}
+.panel{background:var(--mist);border-radius:var(--r-lg);padding:22px}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--mist);display:grid;place-items:center;color:var(--ocean)}
+.ico svg{width:20px;height:20px}
+.tag-label{display:inline-block;font-size:.66rem;font-weight:600;letter-spacing:.08em;color:var(--teal);margin-bottom:6px;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{padding:12px 16px;border-radius:var(--r-sm);font-size:.88rem;margin-top:14px}
+.note-dark{background:var(--ocean);color:var(--white)}
+.note-dark b{color:var(--aqua)}
+.note-ok{background:#dff3ea;color:#1c6a4a}
+.note-bad{background:#fbe5e3;color:#9a3b37}
+.note-info{background:#e0ecf6;color:#2b5f8c}
+.foot-hint{font-size:.74rem;color:var(--slate);margin-top:24px}
+.aside{background:var(--mist);border-radius:var(--r-md);padding:18px}
+.aside p{font-size:.88rem;color:var(--ocean);margin:6px 0 4px}
+.aside .mascot{margin:12px auto 0;display:block}
+.aside-ctx{font-size:.66rem;font-weight:600;letter-spacing:.08em;color:var(--slate);text-transform:uppercase}
+
+/* ---------- Hero / public ---------- */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;padding:36px 0 30px}
+.hero h1{margin:10px 0 14px}
+.hero .tagline{display:inline-block;background:var(--gold);color:var(--ocean);font-family:var(--font-head);font-weight:600;padding:6px 16px;border-radius:var(--r-pill);font-size:.9rem;margin-bottom:14px}
+.hero-art{background:var(--ocean);border-radius:28px;display:grid;place-items:center;padding:18px;position:relative;overflow:hidden;min-height:300px}
+.hero-art::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:var(--slate);opacity:.45;left:-70px;top:-60px}
+.hero-art::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:var(--teal);opacity:.35;right:-50px;bottom:-60px}
+.hero-art svg{position:relative;z-index:1}
+.band{padding:34px 0}
+.band-mist{background:var(--mist);margin:0 -36px;padding:34px 36px}
+.band-dark{background:var(--ocean);margin:34px -36px 0;padding:42px 36px;text-align:center}
+.band-dark h2{color:var(--white);margin-bottom:16px}
+.link-card{display:block;text-align:left;transition:transform .15s,box-shadow .15s}
+.link-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(38,59,80,.12)}
+.viral{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;background:var(--white);border-radius:var(--r-md);padding:18px;border:1px dashed #b8cad6}
+.viral-img{background:var(--mist);border-radius:var(--r-sm);height:130px;display:grid;place-items:center}
+.viral blockquote{font-family:var(--font-head);font-weight:600;font-size:1.05rem}
+.how{counter-reset:s}
+.how .step{display:flex;gap:10px;align-items:center;background:var(--white);border-radius:var(--r-pill);padding:10px 16px;font-weight:600;font-size:.92rem;box-shadow:var(--shadow)}
+.how .step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--aqua);display:grid;place-items:center;font-size:.8rem}
+
+/* ---------- Dashboard ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 22px}
+.stat{background:var(--white);border-radius:var(--r-md);padding:16px 18px;box-shadow:var(--shadow)}
+.stat small{font-size:.74rem;color:var(--slate);display:block}
+.stat b{font-family:var(--font-head);font-size:1.7rem}
+.resume{display:flex;align-items:center;gap:20px;background:var(--white);border-radius:var(--r-lg);padding:16px 22px;border:2px solid var(--ocean);margin-bottom:26px}
+.resume .thumb{width:130px;height:84px;border-radius:12px;background:#efe8d6;display:grid;place-items:center;flex:none}
+.resume h3{font-size:1.2rem;margin:2px 0 10px}
+.resume .grow{flex:1}
+.mod .bar{margin:12px 0 4px}
+.prog-row{display:grid;grid-template-columns:110px 1fr 50px auto;gap:14px;align-items:center;background:var(--white);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:10px}
+.prog-row .bar{height:7px}
+.goal{display:flex;align-items:center;gap:14px;background:var(--white);border-radius:var(--r-sm);padding:11px 16px;margin-bottom:8px;font-size:.92rem}
+.goal i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--aqua);display:grid;place-items:center;font-size:.8rem;font-weight:600;flex:none}
+.goal .chip{margin-left:auto}
+.goal.done i{background:var(--success);color:#fff}
+
+/* ---------- Interactions ---------- */
+.activity{background:var(--mist);border-radius:var(--r-lg);padding:22px;margin-top:22px}
+.activity h3{font-size:1.1rem;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;background:var(--ivory);border:2px solid #b9c9d5;border-radius:var(--r-sm);font-size:.94rem;font-weight:500;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--teal)}
+.opt.sel{border-color:var(--ocean);background:#fff}
+.opt.right{border-color:var(--success);background:#e4f5ec}
+.opt.wrong{border-color:var(--error);background:#fdeceb}
+.opt .pill{margin-left:auto}
+.opt[disabled]{cursor:default}
+.inline-opts{display:flex;gap:10px;flex-wrap:wrap}
+.pill-btn{padding:8px 18px;background:var(--white);border:1.5px solid #b9c9d5;border-radius:var(--r-pill);font-weight:600;font-size:.9rem}
+.pill-btn:hover{border-color:var(--teal)}
+.pill-btn.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pill-btn.right{background:var(--success);color:#fff;border-color:var(--success)}
+.pill-btn.wrong{background:var(--error);color:#fff;border-color:var(--error)}
+.sort{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sort .src{display:grid;gap:10px;grid-column:1/-1;grid-template-columns:repeat(3,1fr)}
+.card-chip{background:var(--white);border:2px solid #b9c9d5;border-radius:var(--r-sm);padding:10px 12px;font-size:.84rem;text-align:left;min-height:64px}
+.card-chip.sel{border-color:var(--ocean);box-shadow:0 0 0 3px rgba(38,59,80,.12)}
+.card-chip.placed{opacity:.35;pointer-events:none}
+.drop{border:2px dashed #94aebf;border-radius:var(--r-sm);min-height:110px;padding:10px;text-align:left;background:rgba(255,255,255,.5)}
+.drop:hover{border-color:var(--teal)}
+.drop b{display:block;font-family:var(--font-head);margin-bottom:2px}
+.drop small{color:var(--slate);font-size:.74rem}
+.drop .card-chip{margin-top:8px;min-height:0;padding:6px 8px;font-size:.78rem}
+.drop .card-chip.right{border-color:var(--success);background:#e4f5ec}
+.drop .card-chip.wrong{border-color:var(--error);background:#fdeceb}
+.check{display:flex;gap:10px;align-items:center;padding:9px 12px;background:var(--white);border-radius:var(--r-sm);font-size:.9rem;cursor:pointer;margin-bottom:8px;border:2px solid transparent}
+.check input{width:18px;height:18px;accent-color:var(--teal)}
+.check.right{border-color:var(--success)}
+.check.wrong{border-color:var(--error)}
+.msg-sample{background:var(--white);border-radius:var(--r-sm);padding:14px;font-size:.9rem;border-left:4px solid var(--coral);margin-bottom:14px}
+.msg-sample b{color:var(--ocean)}
+textarea,input[type=text],input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1.5px solid #94aebf;border-radius:var(--r-sm);background:var(--ivory);color:var(--ocean)}
+textarea{min-height:90px;resize:vertical}
+label.f{font-family:var(--font-head);font-weight:600;font-size:1.02rem;display:block;margin-bottom:8px}
+.q-meta{font-size:.68rem;font-weight:600;letter-spacing:.08em;color:var(--slate);text-transform:uppercase;margin-bottom:8px}
+.q-text{font-family:var(--font-head);font-weight:600;font-size:1.15rem;margin-bottom:16px}
+.letter{width:26px;height:26px;border-radius:50%;background:var(--mist);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
+
+/* ---------- Mascot dialog ---------- */
+.brief{display:grid;grid-template-columns:240px 1fr;gap:26px;align-items:center;margin:10px 0 24px}
+.bubble{background:var(--mist);border-radius:var(--r-md);padding:18px 20px;margin-bottom:14px}
+.bubble q{display:block;font-family:var(--font-head);font-weight:600;font-size:1.12rem;quotes:"“" "”";margin:6px 0 12px}
+.dashed{border:1.5px dashed #94aebf;border-radius:var(--r-md);padding:16px 20px}
+
+/* ---------- Certificate ---------- */
+.cert{background:#fff;border:3px solid var(--aqua);border-radius:var(--r-md);max-width:520px;margin:20px auto 0;padding:30px 36px 24px;text-align:center;box-shadow:var(--shadow)}
+.cert small{font-size:.66rem;letter-spacing:.14em;color:var(--teal);font-weight:600}
+.cert h2{font-size:1.9rem;margin:6px 0 10px}
+.cert .name{font-family:var(--font-head);font-size:1.5rem;font-weight:700;border:none;border-bottom:2px solid var(--ocean);background:transparent;text-align:center;border-radius:0;padding:4px;max-width:320px;margin:4px auto 10px;display:block}
+.cert .sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;font-size:.75rem;color:var(--slate)}
+.cert .sign span.l{border-top:1px solid var(--ocean);padding-top:4px;width:130px}
+.medal{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:0 auto 4px}
+
+/* ---------- Help ---------- */
+.faq{background:var(--white);border-radius:var(--r-lg);padding:8px 22px}
+.faq div{padding:16px 0;border-bottom:1px solid #e4eaee}
+.faq div:last-child{border:none}
+.faq h3{font-size:1.02rem;margin-bottom:4px}
+.faq p{font-size:.88rem}
+.help-search{background:var(--white);border-radius:var(--r-md);padding:16px;max-width:440px;margin-top:20px}
+.help-search small{display:block;font-weight:600;font-size:.84rem;margin-bottom:8px;color:var(--ocean)}
+.cta-strip{display:flex;align-items:center;gap:20px;background:var(--mist);border-radius:var(--r-lg);padding:18px 26px;margin-top:34px}
+.cta-strip h2{flex:1}
+
+/* ---------- Footer ---------- */
+.footer{background:var(--mist);border-top:1px solid #cfdbe4;padding:22px 24px;margin-top:auto}
+.footer-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer p{font-size:.82rem;margin-top:4px}
+.footer nav{display:flex;gap:22px;font-size:.88rem;color:var(--slate)}
+.footer nav a:hover{color:var(--teal)}
+
+/* ---------- Confetti-less celebratory pop ---------- */
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .sidebar{display:none}
+  .main{padding:24px 20px 50px}
+  .band-mist,.band-dark{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  .hero,.grid2,.brief{grid-template-columns:1fr}
+  .hero-art{min-height:240px;order:-1}
+  .grid3,.grid4,.stats,.sort .src,.sort{grid-template-columns:1fr}
+  .grid2e{grid-template-columns:1fr}
+  .viral{grid-template-columns:1fr}
+  .resume{flex-wrap:wrap}
+  .prog-row{grid-template-columns:1fr auto;}
+  .prog-row .bar{grid-column:1/-1;order:3}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--mist);flex-direction:column;padding:10px 24px;border-bottom:1px solid #cfdbe4}
+  .nav.open{display:flex}
+  .menu-btn{display:inline-flex;margin-left:auto;padding:6px 12px;border-radius:var(--r-pill);background:var(--white);font-weight:600;font-size:.85rem}
+  .topbar-in .btn{display:none}
+  .cta-strip{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="topbar"></div></header>
+<div class="shell" id="shell"></div>
+<footer class="footer">
+  <div class="footer-in">
+    <div><a href="#/" class="logo" id="foot-logo"></a><p>Telusuri Fakta, Ungkap Kebenaran!</p></div>
+    <nav><a href="#/tentang">Tentang</a><a href="#/bantuan">Panduan</a><a href="#/bantuan">Bantuan</a></nav>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+const ICONS = {
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>',
+  check:'<path d="m5 12 4.5 4.5L19 7"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  book:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+  gem:'<path d="m6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+const ico = (n,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+
+/* ---- Logo ---- */
+const logoMark = (s=30) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+  <circle cx="17" cy="19" r="12" fill="#263B50"/><circle cx="17" cy="19" r="12" fill="none" stroke="#2A9D8F" stroke-width="3"/>
+  <path d="m11.5 19.5 4 4 8-8.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m26 28 8 8" stroke="#E9B95B" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="31" y="3" width="3" height="3" fill="#78C6C0"/><rect x="35" y="3" width="3" height="3" fill="#2A9D8F"/><rect x="35" y="7" width="3" height="3" fill="#E9B95B"/>
+</svg>`;
+const logo = () => `${logoMark()}<span>Digital<small>Detective</small></span>`;
+
+/* ---- Mascot: Detektif Digo ---- */
+function digo(expr='happy', w=150, full=true){
+  const eyes = {
+    happy:`<path d="M72 78q6-8 12 0M116 78q6-8 12 0" stroke="#263B50" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    curious:`<ellipse cx="78" cy="78" rx="7" ry="9" fill="#fff"/><ellipse cx="122" cy="78" rx="7" ry="9" fill="#fff"/><circle cx="80" cy="80" r="4.5" fill="#263B50"/><circle cx="124" cy="80" r="4.5" fill="#263B50"/><path d="M68 62h20M112 60h20" stroke="#263B50" stroke-width="4" stroke-linecap="round"/>`,
+    thinking:`<ellipse cx="78" cy="78" rx="8" ry="10" fill="#fff"/><ellipse cx="122" cy="78" rx="8" ry="10" fill="#fff"/><circle cx="82" cy="74" r="4.5" fill="#263B50"/><circle cx="126" cy="74" r="4.5" fill="#263B50"/><path d="M66 62h22M112 62h22" stroke="#263B50" stroke-width="4" stroke-linecap="round"/>`,
+    surprised:`<ellipse cx="78" cy="78" rx="9" ry="11" fill="#fff"/><ellipse cx="122" cy="78" rx="9" ry="11" fill="#fff"/><circle cx="78" cy="79" r="4.5" fill="#263B50"/><circle cx="122" cy="79" r="4.5" fill="#263B50"/>`,
+    confident:`<ellipse cx="78" cy="79" rx="8" ry="8" fill="#fff"/><ellipse cx="122" cy="79" rx="8" ry="8" fill="#fff"/><circle cx="80" cy="80" r="4.5" fill="#263B50"/><circle cx="124" cy="80" r="4.5" fill="#263B50"/><path d="M66 66h22M112 70h22" stroke="#263B50" stroke-width="4" stroke-linecap="round"/>`
+  }[expr] || '';
+  const mouth = {
+    happy:`<path d="M86 108q14 16 28 0z" fill="#263B50"/>`,
+    curious:`<path d="M90 110q10 6 20-2" stroke="#263B50" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    thinking:`<path d="M92 112h16" stroke="#263B50" stroke-width="4" stroke-linecap="round"/>`,
+    surprised:`<ellipse cx="100" cy="112" rx="5" ry="7" fill="#263B50"/>`,
+    confident:`<path d="M86 108q16 12 30-4" stroke="#263B50" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  }[expr] || '';
+  const head = `
+    <path d="M44 62 52 22l30 20zM156 62 148 22l-30 20z" fill="#E98978"/>
+    <path d="M52 52 56 32l16 11zM148 52 144 32l-16 11z" fill="#263B50"/>
+    <ellipse cx="100" cy="88" rx="58" ry="46" fill="#E98978"/>
+    <path d="M52 104c10 24 28 30 48 30s38-6 48-30c-12 4-30 6-48 6s-36-2-48-6z" fill="#F4F1E8"/>
+    ${eyes}${mouth}
+    <path d="M44 58c0-26 24-38 56-38s56 12 56 38z" fill="#263B50"/>
+    <rect x="42" y="50" width="116" height="9" rx="3" fill="#E9B95B"/>
+    <circle cx="124" cy="36" r="9" fill="#E9B95B"/><path d="m119.5 36 3.2 3.2 6-6.4" stroke="#263B50" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${expr==='thinking'?'<circle cx="164" cy="30" r="4" fill="none" stroke="#263B50" stroke-width="2.5"/><circle cx="174" cy="16" r="6" fill="none" stroke="#263B50" stroke-width="2.5"/>':''}`;
+  if(!full) return `<svg class="mascot" width="${w}" viewBox="14 0 176 150" role="img" aria-label="Detektif Digo">${head}</svg>`;
+  return `<svg class="mascot" width="${w}" viewBox="0 0 200 290" role="img" aria-label="Detektif Digo">
+    <ellipse cx="100" cy="282" rx="50" ry="6" fill="#263B50" opacity=".12"/>
+    <path d="M150 220c34-8 44 14 36 34-18-4-34-14-36-34z" fill="#E98978"/><circle cx="188" cy="250" r="7" fill="#F4F1E8"/>
+    <rect x="76" y="246" width="18" height="26" fill="#E98978"/><rect x="106" y="246" width="18" height="26" fill="#E98978"/>
+    <rect x="66" y="266" width="34" height="14" rx="7" fill="#263B50"/><rect x="100" y="266" width="34" height="14" rx="7" fill="#263B50"/>
+    <path d="M60 150h80l8 100H52z" fill="#2A9D8F"/>
+    <path d="M78 150 100 188 122 150l-10-8H88z" fill="#F4F1E8"/>
+    <rect x="52" y="214" width="96" height="10" fill="#263B50"/><rect x="92" y="212" width="16" height="14" rx="2" fill="#E9B95B"/>
+    <circle cx="100" cy="196" r="3" fill="#E9B95B"/>
+    <path d="M60 156 40 200" stroke="#2A9D8F" stroke-width="16" stroke-linecap="round"/><circle cx="38" cy="206" r="9" fill="#E98978"/>
+    <path d="M140 156 ${expr==='happy'?'164 120':'160 200'}" stroke="#2A9D8F" stroke-width="16" stroke-linecap="round"/><circle cx="${expr==='happy'?166:158}" cy="${expr==='happy'?112:206}" r="9" fill="#E98978"/>
+    <g transform="translate(0 40) scale(.92) translate(8 0)">${head}</g>
+    <g transform="translate(0 0)"></g></svg>`.replace('viewBox="0 0 200 290"','viewBox="0 0 200 290"');
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const MATERI = [
+  {id:'m1', title:'Pengantar Literasi Digital',
+   lead:'Literasi digital adalah kemampuan menemukan, memahami, menilai, dan memakai informasi digital secara bijak.',
+   cards:[['search','Mencari','Menemukan informasi dari sumber yang kredibel.'],['check','Menilai','Memeriksa keberanan dan kualitas informasi.'],['link','Membagikan','Membagikan informasi dengan bertanggung jawab.']],
+   chips:['Literasi digital','Sumber','Verifikasi'],
+   aside:'Sebelum membagikan apa pun, tanyakan: siapa yang menulis, kapan, dan mana buktinya?',
+   type:'choice', q:'Apa yang sebaiknya dilakukan sebelum membagikan kabar?',
+   opts:['Langsung bagikan','Memeriksa sumbernya','Menunggu orang lain'], ans:1,
+   good:'Tepat! Periksa sumber sebelum membagikan.', bad:'Belum tepat. Periksa sumber dulu sebelum membagikan.', mood:'happy'},
+  {id:'m2', title:'Fakta vs Hoaks',
+   lead:'Tidak semua kabar yang tersebar cepat itu benar. Pelajari perbedaan fakta, opini, dan hoaks.',
+   cards:[['check','Fakta','Dapat dibuktikan dengan data atau sumber terpercaya.'],['bulb','Opini','Pendapat pribadi yang tidak harus berdasarkan bukti.'],['alert','Hoaks','Kabar palsu yang dibuat seolah-olah benar.']],
+   chips:['Fakta','Opini','Hoaks'],
+   aside:'Fakta bisa dibuktikan. Opini adalah pendapat. Hoaks sengaja menyesatkan lewat klaim palsu.',
+   type:'sort', items:[['Ujian semester dimulai Senin sesuai jadwal resmi sekolah.',0],['Pelajaran itu membosankan.',1],['Sebarkan fitur rahasia ini, sekolah akan menghapus semua nilai!',2]],
+   mood:'curious'},
+  {id:'m3', title:'Ciri-ciri Hoaks',
+   lead:'Kenali tanda-tanda hoaks agar kamu cepat curiga sebelum ikut menyebarkan.',
+   cards:[['alert','Judul provokatif','Memancing emosi agar cepat dibagikan.'],['eye','Tanpa sumber','Tidak jelas siapa penulis atau asalnya.'],['link','Desakan sebar','Meminta kamu meneruskan segera.']],
+   chips:['Provokatif','Bukti','Sumber'],
+   aside:'Semakin mendesak sebuah pesan, semakin penting kamu memeriksanya lebih dulu.',
+   type:'checks', msg:'[Judul: BAHAYA!!] Air kemasan ini beracun! Kata temanku yang kerja di pabrik, sebarkan ke 10 grup atau kamu menyesal!',
+   items:[['Judul provokatif',1],['Sumber tidak jelas',1],['Tanpa data dan bukti',1],['Mendesak untuk disebarkan',1],['Bahasa menakut-nakuti',1],['Menyertakan tautan resmi',0]],
+   mood:'surprised'},
+  {id:'m4', title:'Misinformasi & Disinformasi',
+   lead:'Informasi keliru bisa tersebar tanpa niat jahat, bisa juga dibuat dengan sengaja. Bedakan keduanya.',
+   cards:[['book','Misinformasi','Informasi keliru yang dibagikan tanpa sadar.'],['alert','Disinformasi','Informasi keliru yang sengaja dibuat untuk menipu.'],['shield','Respons kita','Cek, koreksi dengan sopan, lalu laporkan bila perlu.']],
+   chips:['Niat','Dampak','Koreksi'],
+   aside:'Menyebarkan informasi keliru karena tidak tahu tetap berdampak. Kebiasaan memeriksa melindungi temanmu.',
+   type:'choice', q:'Kakakmu meneruskan jadwal vaksin yang salah karena mengira itu benar. Ini disebut apa?',
+   opts:['Misinformasi','Disinformasi','Fakta'], ans:0,
+   good:'Benar. Ia keliru tanpa niat menipu, jadi itu misinformasi.', bad:'Belum tepat. Tidak ada niat menipu, jadi itu misinformasi.', mood:'thinking'},
+  {id:'m5', title:'Memeriksa Sumber & Bukti',
+   lead:'Verifikasi dimulai dari tiga pertanyaan: siapa penulisnya, kapan dibuat, dan apa buktinya.',
+   cards:[['user','Siapa','Kenali penulis dan lembaga di balik kabar.'],['book','Kapan','Cek tanggal agar tidak terkecoh kabar lama.'],['search','Mana buktinya','Bandingkan dengan minimal dua sumber lain.']],
+   chips:['Siapa','Kapan','Bukti'],
+   aside:'Cari kabar yang sama di situs resmi atau media terpercaya sebelum percaya.',
+   type:'choice', q:'Kamu menemukan kabar tanpa tanggal. Langkah terbaik?',
+   opts:['Anggap masih baru','Cari tanggal dan bandingkan dengan sumber lain','Bagikan dengan tulisan "katanya"'], ans:1,
+   good:'Tepat! Tanggal dan pembanding menentukan apakah kabar masih relevan.', bad:'Belum tepat. Cari tanggalnya dan bandingkan dengan sumber lain.', mood:'confident'}
+];
+
+const INVEST = [
+  {id:'i1', title:'Pengantar Investigasi', cases:[['Alur investigasi','Baca klaim → tandai kecurigaan → kumpulkan bukti → simpulkan.'],['Etika detektif digital','Periksa sebelum berbagi, jangan unggah data pribadi atau mempermalukan orang.']],
+   aside:'Detektif Digo akan menemani kamu mengidentifikasi klaim sampai kesimpulan.',
+   q:'Apakah kamu siap menerapkan langkah verifikasi pada Kasus 001?', opts:['Siap, buka berkas kasus','Ulas materi terlebih dahulu','Lihat kembali alur investigasi'], ans:0, good:'Siap! Berkas Kasus 001 akan dibuka.', bad:'Tidak masalah. Kamu boleh melihat materi lagi, lalu kembali ke sini.', next:'Buka Kasus', mood:'confident'},
+  {id:'i2', title:'Detail Kasus', cases:[['Simulasi · klaim belum terverifikasi','"Air kemasan merek ini terbukti berbahaya! Sebarkan ke semua grup!"'],['Pertanyaan investigasi','Siapa pengirimnya? Kapan pesan dibuat? Bukti apa yang mendukung klaim?']],
+   aside:'Identifikasi klaim utama dan pertanyaan yang perlu diperiksa.',
+   q:'Pilih pertanyaan yang paling membantu memeriksa klaim kasus.', opts:['Apa sumber asli dan bukti dari klaim ini?','Berapa banyak orang membagikan pesan?','Apakah pulsanya mendukung?'], ans:0, good:'Tepat! Sumber dan bukti adalah inti verifikasi.', bad:'Belum tepat. Fokus pada sumber asli dan bukti klaim.', next:'Analisis Pesan', mood:'curious'},
+  {id:'i3', title:'Analisis Informasi Mencurigakan', cases:[['Bagian yang perlu ditelaah','"Sebarkan ke semua grup!" mendesak pembaca bertindak sebelum memeriksa.'],['Curiga bukan berarti terbukti','Sumber tidak jelas dan bahasa menekan adalah tanda untuk memeriksa lebih jauh.']],
+   aside:'Menandai bagian mencurigakan membantu kamu memutuskan apa yang perlu dicek.',
+   q:'Klik bagian pesan yang menunjukkan desakan untuk menyebarkan.', opts:['"Sebarkan ke semua grup!"','"Air kemasan" saja.','Tidak ada yang perlu diperiksa.'], ans:0, good:'Tepat! Desakan menyebar adalah tanda hoaks.', bad:'Belum tepat. Cari kalimat yang mendesak pembaca.', next:'Kumpulkan Bukti', mood:'thinking'},
+  {id:'i4', title:'Kumpulkan Bukti', cases:[['Bukti yang kuat','Pernyataan resmi lembaga, data dengan tanggal, dan sumber yang dapat dicek.'],['Bukti yang lemah','Katanya, tangkapan layar tanpa asal-usul, dan jumlah pembagian.']],
+   aside:'Pilih bukti yang benar-benar dapat diperiksa.',
+   q:'Mana bukti yang paling kuat untuk menilai klaim air kemasan?', opts:['Pernyataan resmi dari lembaga pengawas','Pesan dari grup keluarga','Banyaknya orang yang menyebarkan'], ans:0, good:'Tepat! Sumber resmi lebih dapat dipercaya.', bad:'Belum tepat. Pilih bukti yang berasal dari sumber resmi.', next:'Selesai Investigasi', mood:'happy'}
+];
+
+const QUIZ = [
+  {q:'Pesan viral air kemasan tidak mencantumkan sumber. Apa langkah pertamamu?', o:['Bagikan agar teman waspada','Telusuri sumber asli dan bukti pendukung','Percaya karena banyak yang membagikan','Tunggu sampai pesannya menjadi viral'], a:1, ex:'Menelusuri sumber dan bukti adalah langkah awal verifikasi.'},
+  {q:'Manakah yang termasuk fakta?', o:['Film itu pasti yang terbaik','Air mendidih pada 100 °C di permukaan laut','Pelajaran fisika itu membosankan','Semua orang pasti setuju'], a:1, ex:'Fakta dapat dibuktikan dengan data yang bisa diperiksa.'},
+  {q:'Apa ciri hoaks yang paling umum?', o:['Mencantumkan sumber resmi','Judul memancing emosi dan meminta disebarkan','Memuat tanggal dan penulis','Menyertakan data lengkap'], a:1, ex:'Judul provokatif dan desakan menyebar adalah tanda khas hoaks.'},
+  {q:'Apa beda disinformasi dengan misinformasi?', o:['Disinformasi sengaja menipu','Misinformasi sengaja menipu','Keduanya selalu benar','Tidak ada bedanya'], a:0, ex:'Disinformasi dibuat sengaja; misinformasi dibagikan tanpa sadar.'},
+  {q:'Sebelum membagikan kabar, apa yang sebaiknya dilakukan?', o:['Memeriksa sumber, tanggal, dan bukti','Menghitung jumlah komentar','Menunggu teman membagikan','Mengabaikan semua kabar'], a:0, ex:'Periksa sumber, tanggal, dan bukti sebelum meneruskan.'}
+];
+
+const GOALS = ['Membedakan fakta dan hoaks','Menjelaskan misinformasi dan disinformasi','Memverifikasi sumber, gambar, serta judul dan berita','Menganalisis bukti','Berpikir kritis sebelum membagikan informasi'];
+
+const S = {
+  done:new Set(), quiz:{i:0,ans:[],checked:false,score:null},
+  reflect:{a:'',b:''}, name:'', local:{}
+};
+const totalSteps = MATERI.length + INVEST.length + 2; // + kuis + refleksi
+const pct = () => Math.round(S.done.size/totalSteps*100);
+const badges = () => MATERI.filter(m=>S.done.has(m.id)).length + (INVEST.every(i=>S.done.has(i.id))?1:0) + (S.done.has('kuis')?1:0) + (S.done.has('refleksi')?1:0);
+const BADGE_MAX = MATERI.length + 3;
+
+/* =====================================================================
+   CHROME
+   ===================================================================== */
+const PUBLIC = ['', 'tentang', 'tujuan'];
+function chrome(route){
+  const isPublic = PUBLIC.includes(route);
+  const base = route.split('/')[0];
+  const tb = $('#topbar');
+  const navPub = [['#/','Beranda',''],['#/tentang','Tentang','tentang'],['#/tujuan','Tujuan','tujuan'],['#/bantuan','Panduan','bantuan']];
+  const navApp = [['#/dasbor','Dasbor','dasbor'],['#/materi/1','Materi','materi'],['#/investigasi/1','Investigasi','investigasi'],['#/kuis','Kuis','kuis']];
+  const nav = (isPublic ? navPub : navApp).map(([h,t,k])=>`<a href="${h}" class="${(base===k||(k==='dasbor'&&['progres','briefing'].includes(base)))?'on':''}">${t}</a>`).join('');
+  tb.innerHTML = `<a href="${isPublic?'#/':'#/dasbor'}" class="logo" aria-label="Digital Detective">${logo()}</a>
+    <nav class="nav" id="nav" aria-label="Navigasi utama">${nav}</nav>
+    ${isPublic?'<a class="btn btn-primary" href="#/briefing">Mulai Misi</a>':'<a class="btn btn-primary" href="#/bantuan">Bantuan</a>'}
+    <button class="menu-btn" id="menu-btn" aria-expanded="false">Menu</button>`;
+  $('#menu-btn').onclick = e => { const o = $('#nav').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',o); };
+  $('#foot-logo').innerHTML = logo();
+}
+function sidebar(route){
+  const base = route.split('/')[0];
+  const items = [['dasbor','#/dasbor','Dasbor','grid'],['materi','#/materi/1','Materi','doc'],['investigasi','#/investigasi/1','Investigasi','search'],['kuis','#/kuis','Kuis','check'],['penutup','#/refleksi','Penutup','gem']];
+  const map = {refleksi:'penutup',ringkasan:'penutup',selesai:'penutup',hasil:'kuis',progres:'dasbor'};
+  const cur = map[base]||base;
+  return `<aside class="sidebar" aria-label="Menu belajar"><div class="side-label">MENU BELAJAR</div>
+  ${items.map(([k,h,t,i])=>`<a class="side-link ${cur===k?'on':''}" href="${h}">${ico(i,18)}${t}</a>`).join('')}
+  <div class="side-prog"><b>Progres belajar</b><div class="bar"><i style="width:${pct()}%"></i></div><small>${pct()}% selesai</small></div></aside>`;
+}
+
+/* =====================================================================
+   SCREEN HELPERS
+   ===================================================================== */
+const asideBox = (ctx, text, expr='curious', chips=[]) => `<aside class="aside"><div class="aside-ctx">${ctx}</div><p>${text}</p>${chips.length?`<div class="aside-ctx" style="margin-top:10px">DATA KUNCI</div><div class="chips">${chips.map(c=>`<span class="chip chip-light">${c}</span>`).join('')}</div>`:''}${digo(expr,110,false)}</aside>`;
+const stepRow = (label, p) => `<div class="step-row"><span class="chip">${label}</span><div class="bar"><i style="width:${p}%"></i></div></div>`;
+const crumb = arr => `<div class="crumb">${arr.map(([t,h])=>h?`<a href="${h}">${t}</a>`:t).join(' &gt; ')}</div>`;
+const appPage = (route, inner) => sidebar(route) + `<main class="main" id="main"><div class="wrap">${inner}</div></main>`;
+const pubPage = inner => `<main class="main public" id="main"><div class="wrap">${inner}</div></main>`;
+const mount = (route, html, app) => { $('#shell').innerHTML = html; $('#shell').className = 'shell'; };
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+const R = {};
+
+R[''] = () => pubPage(`
+  <section class="hero">
+    <div>
+      <span class="tag-label">Telusuri fakta, ungkap kebenaran</span>
+      <h1>Digital Detective — Misi Menjadi Detektif Digital</h1>
+      <p class="lead" style="margin:0 0 20px">Sebuah kabar beredar di grup kelas. Benar atau hoaks? Jadilah detektif digital dan buktikan sendiri.</p>
+      <div class="row"><a class="btn btn-primary" href="#/briefing">Mulai Misi</a><a class="btn btn-white" href="#/tentang">Pelajari Lebih Lanjut</a></div>
+    </div>
+    <div class="hero-art">${digo('curious',200,true)}</div>
+  </section>
+  <section class="band band-mist" style="margin-top:20px">
+    <h2 style="margin-bottom:18px">Apa yang akan kamu lakukan?</h2>
+    <div class="grid3">
+      <a class="card link-card" href="#/materi/1"><div class="ico">${ico('doc')}</div><h3>Belajar Materi</h3><p>Pahami fakta, hoaks, dan cara memverifikasi informasi.</p></a>
+      <a class="card link-card" href="#/investigasi/1"><div class="ico">${ico('search')}</div><h3>Investigasi Kasus</h3><p>Kumpulkan bukti dan susun kesimpulan seperti detektif.</p></a>
+      <a class="card link-card" href="#/kuis"><div class="ico">${ico('trophy')}</div><h3>Kuis & Lencana</h3><p>Uji pemahamanmu dan raih lencana pencapaian.</p></a>
+    </div>
+  </section>
+  <section class="band">
+    <h2 style="margin-bottom:16px">Coba dulu: kabar viral</h2>
+    <div class="viral">
+      <div class="viral-img">${digo('thinking',90,false)}</div>
+      <div>
+        <blockquote>“Air kemasan merek ini ternyata berbahaya! Sebarkan ke semua grup!”</blockquote>
+        <p style="margin:6px 0 12px;font-size:.88rem">Percaya atau cek dulu?</p>
+        <div class="row" id="viral-btns"><button class="pill-btn" data-v="p">Percaya</button><button class="pill-btn" data-v="c">Cek dulu</button></div>
+        <div id="viral-fb"></div>
+      </div>
+    </div>
+  </section>
+  <section class="band band-mist">
+    <h2 style="margin-bottom:16px">Cara bermain</h2>
+    <div class="grid4 how">${['Pelajari','Selidiki','Kuis','Raih Lencana'].map((t,i)=>`<div class="step"><i>${i+1}</i>${t}</div>`).join('')}</div>
+  </section>
+  <section class="band-dark"><h2>Siap menjadi Detektif Digital?</h2><a class="btn btn-primary" href="#/briefing">Mulai Misi</a></section>`);
+R[''].after = () => {
+  $$('#viral-btns button').forEach(b => b.onclick = () => {
+    const ok = b.dataset.v==='c';
+    $$('#viral-btns button').forEach(x=>x.classList.remove('right','wrong'));
+    b.classList.add(ok?'right':'wrong');
+    $('#viral-fb').innerHTML = `<div class="note ${ok?'note-ok':'note-bad'} pop">${ok?'Keputusan bagus! Memeriksa sebelum membagikan adalah kebiasaan detektif.':'Hati-hati. Tanpa sumber dan bukti, pesan seperti ini bisa menyesatkan banyak orang.'}</div>`;
+  });
+};
+
+R['tentang'] = () => pubPage(`
+  ${crumb([['Beranda','#/'],['Tentang']])}
+  <section class="hero" style="padding-top:10px">
+    <div><h1>Apa itu Digital Detective?</h1><p class="lead" style="margin:12px 0 0">Platform belajar literasi digital berbentuk akademi detektif. Kamu menyelidiki kabar mencurigakan, mengumpulkan bukti, dan menarik kesimpulan.</p></div>
+    <div style="text-align:center">${digo('happy',170,true)}</div>
+  </section>
+  <div class="grid3">
+    <div class="card"><div class="ico">${ico('bulb')}</div><h3>Apa yang dipelajari</h3><p>Fakta vs hoaks, misinformasi dan disinformasi, verifikasi sumber, gambar, serta judul berita.</p></div>
+    <div class="card"><div class="ico">${ico('book')}</div><h3>Bagaimana belajarnya</h3><p>Baca materi, selidiki kasus, kumpulkan bukti, lalu uji dirimu lewat kuis.</p></div>
+    <div class="card"><div class="ico">${ico('user')}</div><h3>Siapa pemandunya</h3><p>Detektif Digo, rubah muda yang menemani setiap misi dan memberi petunjuk.</p></div>
+  </div>
+  <h2 style="margin:34px 0 16px">Alur belajar</h2>
+  <div class="row" style="gap:0;justify-content:space-between;position:relative;margin-bottom:26px">
+    ${['Materi','Investigasi','Asesmen','Penutup'].map((t,i)=>`<div style="text-align:center;flex:1"><div class="chip" style="width:28px;height:28px;padding:0;display:inline-grid;place-items:center;border-radius:50%">${i+1}</div><div style="font-size:.82rem;font-weight:600;margin-top:6px">${t}</div></div>`).join('')}
+  </div>
+  <div class="activity">
+    <h3>Pernahkah kamu meneruskan kabar sebelum mengeceknya?</h3>
+    <div class="inline-opts" id="pern"><button class="pill-btn" data-v="1">Pernah</button><button class="pill-btn" data-v="0">Belum</button></div>
+    <div id="pern-fb"></div>
+  </div>
+  <div class="between"><a class="btn btn-white" href="#/">Kembali</a><a class="btn btn-primary" href="#/tujuan">Lihat Tujuan Pembelajaran</a></div>`);
+R['tentang'].after = () => {
+  $$('#pern button').forEach(b => b.onclick = () => {
+    $$('#pern button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+    $('#pern-fb').innerHTML = `<div class="note note-info pop">${b.dataset.v==='1'?'Tidak apa-apa, hampir semua orang pernah. Di sini kamu belajar menghentikan kebiasaan itu.':'Bagus! Pertahankan kebiasaan memeriksa dulu.'}</div>`;
+  });
+};
+
+R['tujuan'] = () => pubPage(`
+  ${crumb([['Beranda','#/'],['Tentang','#/tentang'],['Tujuan Pembelajaran']])}
+  <div class="step-row"><span class="chip chip-light">1 Landing</span><span class="chip chip-light">2 Tentang</span><span class="chip">3 Tujuan</span><span class="chip chip-light">4 Panduan</span></div>
+  <div class="grid2">
+    <div><h1>Setelah misi ini, kamu bisa:</h1>
+      <div style="margin-top:22px">${GOALS.map((g,i)=>`<div class="goal"><i>${i+1}</i>${g}<span class="chip chip-mist">Akan dikuasai</span></div>`).join('')}</div>
+    </div>
+    <aside class="aside"><div class="aside-ctx">Perkiraan waktu</div><h3 style="margin:6px 0 2px;font-size:1.3rem">45–60 menit</h3><p style="font-size:.82rem">Yang kamu dapatkan</p><b style="font-family:var(--font-head)">Lencana dan sertifikat</b>${digo('happy',130,false)}</aside>
+  </div>
+  <div class="between"><a class="btn btn-white" href="#/tentang">Sebelumnya</a><a class="btn btn-primary" href="#/briefing">Mulai Misi</a></div>`);
+
+R['briefing'] = () => {
+  const d = ['“Selamat datang, Detektif! Hari ini sekolah diteror kabar viral yang mencurigakan.”','“Tugasmu: telusuri sumbernya, kumpulkan bukti, lalu putuskan mana fakta, mana hoaks.”','“Jangan khawatir. Aku, Digo, akan memberi petunjuk di setiap langkah!”'];
+  const i = S.local.dlg || 0;
+  return appPage('briefing', `
+  ${crumb([['Dasbor','#/dasbor'],['Mission Briefing']])}
+  <h1>Mission Briefing</h1>
+  <div class="brief">
+    <div style="text-align:center">${digo(['curious','thinking','happy'][i],190,true)}</div>
+    <div>
+      <div class="bubble"><div class="aside-ctx">Detektif Digo</div><q id="dlg">${d[i]}</q><div class="row">${[0,1,2].map(n=>`<button class="pill-btn ${n===i?'sel':''}" data-d="${n}">Dialog ${n+1}</button>`).join('')}</div></div>
+      <div class="dashed"><div class="aside-ctx">Berkas misi · Kasus 001</div><h3 style="font-size:1.2rem;margin:6px 0 4px">Pesan Berantai Air Berbahaya</h3><p style="font-size:.86rem">Perkiraan waktu 45–60 menit</p></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="ico">${ico('doc')}</div><h3>Pelajari</h3><p>Pahami fakta, hoaks, dan cara verifikasi.</p></div>
+    <div class="card"><div class="ico">${ico('search')}</div><h3>Selidiki</h3><p>Kumpulkan bukti dan susun kesimpulan.</p></div>
+    <div class="card"><div class="ico">${ico('check')}</div><h3>Uji</h3><p>Jawab kuis dan raih lencana.</p></div>
+  </div>
+  <div class="between"><a class="btn btn-white" href="#/dasbor">Lewati briefing</a><button class="btn btn-primary" id="accept">Terima Misi</button></div>
+  <div class="note note-dark" id="notif" hidden><b>[ Notifikasi ]</b> Misi diterima! Lencana pertamamu menunggu.</div>`);
+};
+R['briefing'].after = () => {
+  $$('[data-d]').forEach(b => b.onclick = () => { S.local.dlg = +b.dataset.d; render(); });
+  $('#accept').onclick = () => { $('#notif').hidden = false; setTimeout(()=>location.hash='#/dasbor', 900); };
+};
+
+R['dasbor'] = () => {
+  const next = nextStep();
+  const mDone = MATERI.filter(m=>S.done.has(m.id)).length, iDone = INVEST.filter(m=>S.done.has(m.id)).length;
+  return appPage('dasbor', `
+  <div class="between" style="margin:0"><div><h1>Halo, Detektif!</h1><p style="margin-top:6px">Satu langkah kecil, satu fakta terungkap!</p></div><span class="chip chip-light">[ Notifikasi · 1 ]</span></div>
+  <div class="stats"><div class="stat"><small>Progres</small><b>${pct()}%</b></div><div class="stat"><small>Lencana</small><b>${badges()} / ${BADGE_MAX}</b></div><div class="stat"><small>Skor</small><b>${S.quiz.score===null?'—':S.quiz.score+'/'+QUIZ.length}</b></div></div>
+  <div class="resume"><div class="thumb">${digo('happy',70,false)}</div><div class="grow"><span class="tag-label">Lanjutkan misi</span><h3>${next.title}</h3><div class="bar"><i style="width:${pct()}%"></i></div></div><a class="btn btn-primary" href="${next.href}">Lanjutkan Misi</a></div>
+  <h2 style="margin-bottom:14px">Modul belajar</h2>
+  <div class="grid3">
+    <a class="card link-card mod" href="#/materi/1"><div class="ico">${ico('doc')}</div><h3>Materi</h3><p>${MATERI.length} layar · ${mDone} selesai</p><div class="bar"><i style="width:${mDone/MATERI.length*100}%"></i></div></a>
+    <a class="card link-card mod" href="#/investigasi/1"><div class="ico">${ico('search')}</div><h3>Investigasi</h3><p>${INVEST.length} layar · ${iDone} selesai</p><div class="bar"><i style="width:${iDone/INVEST.length*100}%"></i></div></a>
+    <a class="card link-card mod" href="#/kuis"><div class="ico">${ico('check')}</div><h3>Kuis</h3><p>${QUIZ.length} soal · ${S.done.has('kuis')?'selesai':'terkunci sampai investigasi selesai'}</p><div class="bar"><i style="width:${S.done.has('kuis')?100:0}%"></i></div></a>
+  </div>
+  <p style="margin-top:20px"><a class="btn btn-white btn-sm" href="#/progres">Lihat progres belajar</a></p>`);
+};
+
+R['progres'] = () => {
+  const mods = [['Materi',MATERI,'#/materi/1'],['Investigasi',INVEST,'#/investigasi/1'],['Kuis',[{id:'kuis'}],'#/kuis'],['Penutup',[{id:'refleksi'}],'#/refleksi']];
+  return appPage('progres', `
+  ${crumb([['Dasbor','#/dasbor'],['Progres Belajar']])}
+  <h1>Progres Belajar</h1>
+  <div class="activity" style="margin:20px 0"><b>Progres keseluruhan · ${pct()}%</b><div class="bar" style="margin-top:8px"><i style="width:${pct()}%"></i></div></div>
+  <h2 style="margin-bottom:12px">Per modul</h2>
+  ${mods.map(([n,arr,h])=>{const d=arr.filter(x=>S.done.has(x.id)).length;return `<div class="prog-row"><b>${n}</b><div class="bar"><i style="width:${d/arr.length*100}%"></i></div><span style="font-size:.82rem">${d} / ${arr.length}</span><a class="btn btn-white btn-sm" href="${h}">Buka</a></div>`}).join('')}
+  <h2 style="margin:26px 0 12px">Tujuan pembelajaran</h2>
+  ${GOALS.map((g,i)=>{const ok=pct()>=(i+1)*20;return `<div class="goal ${ok?'done':''}"><i>${ok?'✓':i+1}</i>${g}<span class="chip ${ok?'':'chip-mist'}">${ok?'Dikuasai':'Belum dikuasai'}</span></div>`}).join('')}
+  <div class="between"><a class="btn btn-white" href="#/dasbor">Kembali ke Dasbor</a><a class="btn btn-primary" href="${nextStep().href}">Pilih Misi</a></div>`);
+};
+
+function nextStep(){
+  for(const m of MATERI) if(!S.done.has(m.id)) return {title:m.title, href:'#/materi/'+(MATERI.indexOf(m)+1)};
+  for(const m of INVEST) if(!S.done.has(m.id)) return {title:m.title, href:'#/investigasi/'+(INVEST.indexOf(m)+1)};
+  if(!S.done.has('kuis')) return {title:'Kuis Literasi Digital', href:'#/kuis'};
+  if(!S.done.has('refleksi')) return {title:'Refleksi Belajar', href:'#/refleksi'};
+  return {title:'Halaman Penyelesaian', href:'#/selesai'};
+}
+function nextBtn(label, href, id, disabled=false){ return `<button class="btn btn-primary" id="${id}" data-href="${href}" ${disabled?'disabled':''}>${label}</button>`; }
+
+/* ---- Materi ---- */
+R['materi'] = (arg) => {
+  const n = Math.min(Math.max(+arg||1,1),MATERI.length), m = MATERI[n-1];
+  S.local.m = S.local.m || {};
+  const st = S.local.m[m.id] = S.local.m[m.id] || {};
+  const prev = n>1 ? `#/materi/${n-1}` : '#/dasbor';
+  const nextHref = n<MATERI.length ? `#/materi/${n+1}` : '#/investigasi/1';
+  let act = '';
+  if(m.type==='choice'){
+    act = `<div class="activity"><div class="aside-ctx" style="margin-bottom:6px">CEK CEPAT</div><h3>${m.q}</h3>
+      <div class="inline-opts" id="act">${m.opts.map((o,i)=>`<button class="pill-btn ${st.pick===i?(i===m.ans?'right':'wrong'):''}" data-i="${i}">${o}</button>`).join('')}</div>
+      <div id="fb">${st.pick!==undefined?`<div class="note ${st.pick===m.ans?'note-ok':'note-bad'}">[ Umpan balik ] ${st.pick===m.ans?m.good:m.bad}</div>`:''}</div></div>`;
+  } else if(m.type==='sort'){
+    st.placed = st.placed || {};
+    const cats = ['Fakta','Opini','Hoaks'];
+    act = `<div class="activity"><div class="aside-ctx" style="margin-bottom:10px">LATIHAN · SERET KARTU KE KOLOM</div>
+      <div class="sort"><div class="src" id="src">${m.items.map(([t],i)=>`<button class="card-chip ${st.placed[i]!==undefined?'placed':''} ${st.sel===i?'sel':''}" data-i="${i}">${t}</button>`).join('')}</div>
+      ${cats.map((c,ci)=>`<button class="drop" data-c="${ci}"><b>${c}</b><small>${Object.values(st.placed).filter(v=>v===ci).length} dari ${m.items.filter(x=>x[1]===ci).length}</small>${Object.entries(st.placed).filter(([k,v])=>v===ci).map(([k])=>`<div class="card-chip ${st.checked?(m.items[k][1]===ci?'right':'wrong'):''}">${m.items[k][0]}</div>`).join('')}</button>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn btn-dark btn-sm" id="chk" ${Object.keys(st.placed).length<m.items.length?'disabled':''}>Periksa jawaban</button><small style="color:var(--slate)">Pilih kartu, lalu klik kolom tujuannya.</small></div>
+      <div id="fb">${st.checked?(m.items.every(([t,a],i)=>st.placed[i]===a)?'<div class="note note-ok">[ Umpan balik ] Benar semua! Kamu bisa membedakan fakta, opini, dan hoaks.</div>':'<div class="note note-bad">[ Umpan balik ] Ada yang belum tepat. Cek kartu yang bertanda merah lalu coba lagi.</div>'):''}</div></div>`;
+  } else if(m.type==='checks'){
+    st.sel = st.sel || {};
+    act = `<div class="activity"><div class="grid2e" style="align-items:start"><div><div class="aside-ctx" style="margin-bottom:8px">CONTOH PESAN · ALUR BERANTAI</div><div class="msg-sample">${m.msg}</div></div>
+      <div><div class="aside-ctx" style="margin-bottom:8px">DAFTAR PERIKSA</div>${m.items.map(([t,a],i)=>`<label class="check ${st.checked?((!!st.sel[i]===!!a)?'right':'wrong'):''}"><input type="checkbox" data-i="${i}" ${st.sel[i]?'checked':''}>${t}</label>`).join('')}</div></div>
+      <div class="row"><button class="btn btn-dark btn-sm" id="chk">Periksa</button></div>
+      <div id="fb">${st.checked?(m.items.every(([t,a],i)=>!!st.sel[i]===!!a)?'<div class="note note-ok">[ Umpan balik ] Pesan ini mengandung 5 ciri hoaks. Kerja bagus!</div>':'<div class="note note-bad">[ Umpan balik ] Masih ada yang terlewat atau salah. Baca ulang pesannya.</div>'):''}</div></div>`;
+  }
+  const ready = S.done.has(m.id);
+  return appPage('materi', `
+    ${crumb([['Dasbor','#/dasbor'],['Materi','#/materi/1'],[m.title]])}
+    ${stepRow(`Materi ${n} dari ${MATERI.length} · ${Math.round(n/MATERI.length*100)}% selesai`, n/MATERI.length*100)}
+    <div class="grid2"><div><h1>${m.title}</h1><p class="lead">${m.lead}</p>
+      <div class="grid3">${m.cards.map(([i,t,d])=>`<div class="card"><div class="ico">${ico(i)}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+      ${act}
+    </div>${asideBox('CATATAN DIGO', m.aside, m.mood, m.chips)}</div>
+    <div class="between"><a class="btn btn-white" href="${prev}">Sebelumnya</a>${nextBtn('Berikutnya', nextHref, 'nx', !ready)}</div>
+    <p class="foot-hint">${ready?'Aktivitas selesai · lanjut ke berikutnya.':'Selesaikan aktivitas untuk melanjutkan.'}</p>`);
+};
+R['materi'].after = (arg) => {
+  const n = Math.min(Math.max(+arg||1,1),MATERI.length), m = MATERI[n-1], st = S.local.m[m.id];
+  const complete = () => { S.done.add(m.id); const b=$('#nx'); b.disabled=false; $('.foot-hint').textContent='Aktivitas selesai · lanjut ke berikutnya.'; $('.side-prog small').textContent=pct()+'% selesai'; $('.side-prog .bar i').style.width=pct()+'%'; };
+  if(m.type==='choice'){
+    $$('#act button').forEach(b => b.onclick = () => {
+      const i=+b.dataset.i; st.pick=i;
+      $$('#act button').forEach(x=>x.classList.remove('right','wrong'));
+      b.classList.add(i===m.ans?'right':'wrong');
+      $('#fb').innerHTML = `<div class="note ${i===m.ans?'note-ok':'note-bad'} pop">[ Umpan balik ] ${i===m.ans?m.good:m.bad}</div>`;
+      if(i===m.ans) complete();
+    });
+  } else if(m.type==='sort'){
+    $$('#src .card-chip').forEach(b => b.onclick = () => { st.sel = +b.dataset.i; render(); });
+    $$('.drop').forEach(d => d.onclick = () => { if(st.sel===undefined||st.sel===null) return; st.placed[st.sel] = +d.dataset.c; st.sel = null; st.checked=false; render(); });
+    $('#chk').onclick = () => { st.checked = true; const ok = m.items.every(([t,a],i)=>st.placed[i]===a); if(ok) S.done.add(m.id); else { m.items.forEach(([t,a],i)=>{ if(st.placed[i]!==a) delete st.placed[i]; }); setTimeout(()=>{st.checked=false; render();},1600); } render(); };
+  } else if(m.type==='checks'){
+    $$('.check input').forEach(c => c.onchange = () => { st.sel[c.dataset.i] = c.checked; st.checked=false; });
+    $('#chk').onclick = () => { st.checked = true; if(m.items.every(([t,a],i)=>!!st.sel[i]===!!a)) S.done.add(m.id); render(); };
+  }
+  $('#nx').onclick = e => { if(!e.currentTarget.disabled) location.hash = e.currentTarget.dataset.href; };
+};
+
+/* ---- Investigasi ---- */
+R['investigasi'] = (arg) => {
+  const n = Math.min(Math.max(+arg||1,1),INVEST.length), s = INVEST[n-1];
+  S.local.i = S.local.i || {}; const st = S.local.i[s.id] = S.local.i[s.id] || {};
+  const allMat = MATERI.every(m=>S.done.has(m.id));
+  const prev = n>1?`#/investigasi/${n-1}`:'#/materi/'+MATERI.length;
+  const nextHref = n<INVEST.length?`#/investigasi/${n+1}`:'#/kuis';
+  const ready = S.done.has(s.id);
+  return appPage('investigasi', `
+    ${crumb([['Investigasi','#/investigasi/1'],['Kasus 001 · Simulasi']])}
+    ${stepRow(`Investigasi ${n} dari ${INVEST.length} · bukti perlu diteliti`, n/INVEST.length*100)}
+    <div class="grid2"><div><h1>${s.title}</h1>
+      ${!allMat?'<div class="note note-info" style="margin:14px 0">Kamu boleh menjelajah dulu. Disarankan menyelesaikan Materi sebelum menutup kasus.</div>':''}
+      <div class="grid2e" style="margin-top:20px">${s.cases.map(([t,d],i)=>`<div class="card"><span class="chip chip-mist">${i?'BERKAS INVESTIGASI':'BERKAS INVESTIGASI'}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+      <div class="activity"><h3>${s.q}</h3><div class="opts" id="act">${s.opts.map((o,i)=>`<button class="opt ${st.pick===i?(i===s.ans?'right':'wrong'):''}" data-i="${i}"><span class="letter">${'ABC'[i]}</span>${o}</button>`).join('')}</div>
+      <div id="fb">${st.pick!==undefined?`<div class="note ${st.pick===s.ans?'note-ok':'note-bad'}">[ Umpan balik ] ${st.pick===s.ans?s.good:s.bad}</div>`:''}</div></div>
+    </div>${asideBox('KASUS 001 · SIMULASI', s.aside, s.mood)}</div>
+    <div class="between"><a class="btn btn-white" href="${prev}">Sebelumnya</a>${nextBtn(s.next, nextHref, 'nx', !ready)}</div>
+    <p class="foot-hint">Langkah ${n} dari ${INVEST.length} · ${Math.round(n/INVEST.length*100)}% selesai</p>`);
+};
+R['investigasi'].after = (arg) => {
+  const n = Math.min(Math.max(+arg||1,1),INVEST.length), s = INVEST[n-1], st = S.local.i[s.id];
+  $$('#act .opt').forEach(b => b.onclick = () => {
+    const i=+b.dataset.i; st.pick=i;
+    $$('#act .opt').forEach(x=>x.classList.remove('right','wrong','sel'));
+    b.classList.add(i===s.ans?'right':'wrong');
+    $('#fb').innerHTML = `<div class="note ${i===s.ans?'note-ok':'note-bad'} pop">[ Umpan balik ] ${i===s.ans?s.good:s.bad}</div>`;
+    if(i===s.ans || s.id==='i1'){ S.done.add(s.id); $('#nx').disabled=false; $('.side-prog small').textContent=pct()+'% selesai'; $('.side-prog .bar i').style.width=pct()+'%'; }
+  });
+  $('#nx').onclick = e => { if(!e.currentTarget.disabled) location.hash = e.currentTarget.dataset.href; };
+};
+
+/* ---- Kuis ---- */
+R['kuis'] = () => appPage('kuis', `
+  ${crumb([['Asesmen','#/kuis'],['Kuis Literasi Digital']])}
+  ${stepRow(`Kuis · 0 dari ${QUIZ.length} soal dijawab`, 0)}
+  <div class="grid2"><div><h1>Pengantar Kuis</h1>
+    <div class="grid2e" style="margin:22px 0"><div class="card"><span class="chip chip-mist">PANDUAN KUIS</span><h3>Cara menjawab</h3><p>Pilih satu jawaban, lalu klik Periksa.</p></div><div class="card"><span class="chip chip-mist">PANDUAN KUIS</span><h3>Cara belajar</h3><p>Baca penjelasan, ulangi materi jika masih ragu.</p></div></div>
+    <p style="margin:0 0 6px">Siap menguji strategi verifikasi?</p></div>
+    <aside class="aside"><div class="aside-ctx">ASESMEN · KUIS LITERASI DIGITAL</div><p><b>Gunakan bukti, bukan tebakan.</b></p><p style="font-size:.82rem">Kamu bisa mengulas materi sebelum kuis dimulai.</p>${digo('confident',120,false)}</aside></div>
+  <div class="between"><a class="btn btn-white" href="#/investigasi/${INVEST.length}">Sebelumnya</a><a class="btn btn-primary" id="start" href="#/kuis/soal">Mulai Kuis</a></div>`);
+R['kuis'].after = () => { $('#start').onclick = () => { S.quiz = {i:0,ans:[],checked:false,score:null}; }; };
+
+R['kuis/soal'] = () => {
+  const q = QUIZ[S.quiz.i], a = S.quiz.ans[S.quiz.i], chk = S.quiz.checked;
+  const answered = S.quiz.ans.filter(x=>x!==undefined).length;
+  return appPage('kuis', `
+  ${crumb([['Asesmen','#/kuis'],['Kuis Literasi Digital']])}
+  ${stepRow(`Soal ${S.quiz.i+1} dari ${QUIZ.length}`, (S.quiz.i+(chk?1:0))/QUIZ.length*100)}
+  <div class="grid2"><div><h1>${a===undefined?'Soal Kuis Belum Dijawab':chk?(a===q.a?'Jawaban Benar':'Umpan Balik'):'Soal Kuis Jawaban Dipilih'}</h1>
+    <div class="activity" style="margin-top:20px"><div class="q-meta">Pertanyaan ${S.quiz.i+1} dari ${QUIZ.length} · Verifikasi informasi</div><div class="q-text">${q.q}</div>
+      <div class="opts" id="act">${q.o.map((o,i)=>{let c='';if(chk){if(i===q.a)c='right';else if(i===a)c='wrong';}else if(i===a)c='sel';return `<button class="opt ${c}" data-i="${i}" ${chk?'disabled':''}><span class="letter">${'ABCD'[i]}</span>${o}${(!chk&&i===a)?'<span class="chip chip-light pill">Dipilih</span>':''}</button>`}).join('')}</div>
+      ${chk?`<div class="note ${a===q.a?'note-ok':'note-bad'}">[ Umpan balik ] ${a===q.a?'Benar! ':'Belum tepat. '}${q.ex}</div>`:''}
+    </div></div>
+    <aside class="aside"><div class="aside-ctx">ASESMEN · KUIS LITERASI DIGITAL</div><p>${chk?'Baca penjelasan, lalu lanjut ke soal berikutnya.':a===undefined?'Membaca soal dan menentukan tindakan verifikasi yang tepat.':'Mengonfirmasi pilihan sebelum membuka umpan balik.'}</p>${digo(chk?(a===q.a?'happy':'thinking'):'curious',110,false)}</aside></div>
+  <div class="between"><button class="btn btn-white" id="prev" ${S.quiz.i===0?'disabled':''}>Sebelumnya</button>
+    ${chk?`<button class="btn btn-primary" id="next">${S.quiz.i===QUIZ.length-1?'Lihat Hasil':'Soal Berikutnya'}</button>`:`<button class="btn btn-primary" id="check" ${a===undefined?'disabled':''}>Periksa</button>`}</div>
+  <p class="foot-hint">${answered} dari ${QUIZ.length} dijawab · pilih jawaban lalu Periksa</p>`);
+};
+R['kuis/soal'].after = () => {
+  $$('#act .opt').forEach(b => b.onclick = () => { S.quiz.ans[S.quiz.i] = +b.dataset.i; render(); });
+  const c=$('#check'); if(c) c.onclick = () => { S.quiz.checked = true; render(); };
+  const nx=$('#next'); if(nx) nx.onclick = () => { if(S.quiz.i===QUIZ.length-1){ S.quiz.score = QUIZ.filter((q,i)=>S.quiz.ans[i]===q.a).length; S.done.add('kuis'); location.hash='#/hasil'; } else { S.quiz.i++; S.quiz.checked=false; render(); } };
+  $('#prev').onclick = () => { if(S.quiz.i>0){ S.quiz.i--; S.quiz.checked=false; render(); } };
+};
+
+R['hasil'] = () => {
+  const sc = S.quiz.score ?? 0, t = QUIZ.length, p = Math.round(sc/t*100);
+  return appPage('hasil', `
+  ${crumb([['Asesmen','#/kuis'],['Hasil Kuis']])}
+  ${stepRow('Kuis selesai', 100)}
+  <div class="grid2"><div><h1>Hasil Kuis</h1>
+    <div class="stats" style="margin-top:20px"><div class="stat"><small>Skor</small><b>${sc} / ${t}</b></div><div class="stat"><small>Persentase</small><b>${p}%</b></div><div class="stat"><small>Lencana</small><b>${badges()} / ${BADGE_MAX}</b></div></div>
+    <div class="note ${p>=60?'note-ok':'note-bad'}">${p>=80?'Luar biasa! Kamu siap menjadi detektif digital sejati.':p>=60?'Bagus! Kamu sudah memahami dasarnya. Ulas materi yang masih ragu.':'Jangan menyerah! Ulas materi, lalu coba kuis lagi.'}</div>
+    <h2 style="margin:24px 0 10px">Ulasan jawaban</h2>
+    ${QUIZ.map((q,i)=>`<div class="goal ${S.quiz.ans[i]===q.a?'done':''}"><i>${S.quiz.ans[i]===q.a?'✓':'✕'}</i><span>${q.q}</span></div>`).join('')}
+  </div>${asideBox('ASESMEN', 'Kamu telah menyelesaikan kuis. Lanjut ke refleksi untuk menutup misi.', p>=60?'happy':'thinking')}</div>
+  <div class="between"><a class="btn btn-white" href="#/kuis" id="retry">Ulangi Kuis</a><a class="btn btn-primary" href="#/refleksi">Lanjut ke Refleksi</a></div>`);
+};
+
+/* ---- Penutup ---- */
+R['refleksi'] = () => appPage('refleksi', `
+  ${crumb([['Penutup','#/refleksi'],['Digital Detective']])}
+  ${stepRow('Refleksi aktif · langkah perjalanan belajar', 70)}
+  <div class="grid2"><div><h1>Refleksi Belajar</h1>
+    <div class="activity" style="margin-top:20px"><label class="f" for="r1">Apa yang berubah dari caramu menyikapi kabar viral?</label><textarea id="r1" placeholder="Tulis refleksimu di sini…">${S.reflect.a}</textarea><p class="foot-hint" style="margin-top:6px">Tulis jujur, tulis pengalamanmu.</p></div>
+    <div class="activity"><label class="f" for="r2">Tindakan apa yang akan kamu lakukan sebelum membagikan kabar?</label><textarea id="r2" placeholder="Tulis refleksimu di sini…">${S.reflect.b}</textarea><p class="foot-hint" style="margin-top:6px">Tulis fakta, sumber, dan langkah yang akan kamu lakukan.</p></div>
+  </div>${asideBox('PENUTUP · DIGITAL DETECTIVE','Merefleksikan perubahan sikap dan merencanakan tindakan selanjutnya.','thinking')}</div>
+  <div class="between"><a class="btn btn-white" href="#/hasil">Sebelumnya</a><button class="btn btn-primary" id="save">Simpan Refleksi</button></div>`);
+R['refleksi'].after = () => {
+  $('#r1').oninput = e => S.reflect.a = e.target.value; $('#r2').oninput = e => S.reflect.b = e.target.value;
+  $('#save').onclick = () => { S.done.add('refleksi'); location.hash = '#/ringkasan'; };
+};
+
+R['ringkasan'] = () => appPage('ringkasan', `
+  ${crumb([['Penutup','#/refleksi'],['Ringkasan Akhir']])}
+  ${stepRow('Perjalanan misi · 100% selesai', 100)}
+  <div class="grid2"><div><h1>Ringkasan Akhir</h1><p class="lead">Setelah misi ini, kamu dapat:</p>
+    ${GOALS.map((g,i)=>`<div class="goal done"><i>${String(i+1).padStart(2,'0')}</i>${g}</div>`).join('')}
+    <p style="margin-top:16px;font-size:.9rem">Hasil kuis: <b>${S.quiz.score??0}/${QUIZ.length}</b> benar · ${badges()} lencana diperoleh.</p>
+  </div>${asideBox('PENUTUP · DIGITAL DETECTIVE','Rangkuman kemampuan verifikasi dan kebiasaan baik yang sudah kamu bangun.','happy')}</div>
+  <div class="between"><a class="btn btn-white" href="#/refleksi">Sebelumnya</a><a class="btn btn-primary" href="#/selesai">Selesaikan Misi</a></div>`);
+
+R['selesai'] = () => appPage('selesai', `
+  ${crumb([['Penutup','#/refleksi'],['Halaman Penyelesaian']])}
+  ${stepRow('Perjalanan misi · 100% selesai', 100)}
+  <div class="grid2"><div><h1>Halaman Penyelesaian</h1>
+    <div class="cert pop"><div class="row" style="justify-content:center;margin-bottom:6px">${logoMark(26)}<b style="font-family:var(--font-head)">Digital Detective</b></div>
+      <small>SERTIFIKAT PENYELESAIAN</small><h2>Detektif Digital</h2><p style="font-size:.8rem">Diberikan kepada</p>
+      <input class="name" id="nm" type="text" placeholder="[Nama Peserta]" value="${S.name}" aria-label="Nama peserta">
+      <p style="font-size:.82rem">Mengakhiri misi dan membawa kebiasaan verifikasi ke kehidupan sehari-hari.</p>
+      <div class="sign"><span class="l">Tanggal</span><div><div class="medal">${ico('trophy',18)}</div></div><span class="l" style="text-align:center">Tim Digital Detective</span></div></div>
+  </div>${asideBox('PENUTUP · DIGITAL DETECTIVE','Mengakhiri misi dan membawa kebiasaan verifikasi ke kehidupan sehari-hari.','happy')}</div>
+  <div class="between"><a class="btn btn-white" href="#/ringkasan">Sebelumnya</a><a class="btn btn-primary" href="#/dasbor">Kembali ke Dasbor</a></div>`);
+R['selesai'].after = () => { $('#nm').oninput = e => S.name = e.target.value; };
+
+/* ---- Bantuan ---- */
+R['bantuan'] = () => {
+  const faq = [['Dari mana saya mulai?','Buka Dasbor Belajar, pilih misi, lalu ikuti materi dan aktivitas sesuai urutan.'],['Di mana saya melihat progres?','Buka Dasbor Belajar untuk melihat progres dan melanjutkan misi yang sedang dikerjakan.'],['Bagaimana cara memeriksa jawaban kuis?','Pilih satu jawaban, lalu tekan Periksa untuk melihat umpan balik dan penjelasan.'],['Di mana saya melihat hasil dan sertifikat?','Lihat skor di Hasil Asesmen dan sertifikat di Halaman Penyelesaian.']];
+  const q = (S.local.q||'').toLowerCase();
+  const list = faq.filter(([a,b])=>!q||(a+b).toLowerCase().includes(q));
+  return `<main class="main"><div class="wrap">
+  <span class="tag-label" style="letter-spacing:.14em">Bantuan</span>
+  <h1>Butuh bantuan?</h1><p class="lead" style="margin-bottom:0">Temukan panduan untuk memulai misi, menjawab kuis, dan melihat hasil belajarmu.</p>
+  <div class="help-search"><small>Cari bantuan</small><div style="position:relative"><span style="position:absolute;left:12px;top:11px;color:var(--ocean)">${ico('search',18)}</span><input id="hq" type="search" placeholder="Cari topik bantuan…" value="${S.local.q||''}" style="padding-left:40px;border-color:var(--slate)" aria-label="Cari bantuan"></div></div>
+  <h2 style="margin:34px 0 16px;font-size:1.6rem">Pilih topik bantuan</h2>
+  <div class="grid3">
+    <a class="card link-card" href="#/briefing"><div class="ico">${ico('flag')}</div><h3 style="font-size:1.25rem">Cara memulai</h3><p>Pelajari dasar literasi digital sebelum memulai penyelidikan.</p></a>
+    <a class="card link-card" href="#/kuis"><div class="ico">${ico('bulb')}</div><h3 style="font-size:1.25rem">Cara menjawab kuis</h3><p>Kenali cara memilih jawaban dan memeriksa hasil kuis.</p></a>
+    <a class="card link-card" href="#/selesai"><div class="ico">${ico('trophy')}</div><h3 style="font-size:1.25rem">Hasil dan sertifikat</h3><p>Lihat hasil asesmen dan temukan sertifikat di akhir perjalanan.</p></a>
+  </div>
+  <h2 style="margin:34px 0 16px;font-size:1.6rem">Pertanyaan umum</h2>
+  <div class="faq" id="faq">${list.length?list.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join(''):'<div><h3>Tidak ada hasil</h3><p>Coba kata kunci lain, misalnya “kuis”, “progres”, atau “sertifikat”.</p></div>'}</div>
+  <div class="cta-strip">${digo('curious',60,false)}<h2>Belum menemukan jawabannya?</h2><a class="btn btn-primary" href="#/dasbor">Kembali ke Dasbor</a></div>
+  </div></main>`;
+};
+R['bantuan'].after = () => { const i=$('#hq'); i.oninput = e => { S.local.q = e.target.value; const pos=e.target.selectionStart; render(); const n=$('#hq'); n.focus(); n.setSelectionRange(pos,pos); }; };
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+function parse(){
+  const h = (location.hash||'#/').replace(/^#\/?/,'');
+  const parts = h.split('/');
+  if(R[h]) return [h, null, h];
+  if(R[parts[0]]) return [parts[0], parts[1], parts[0]];
+  return ['', null, ''];
+}
+function render(){
+  const [key, arg, route] = parse();
+  chrome(route);
+  const html = R[key](arg);
+  const shell = $('#shell');
+  const hasSide = html.startsWith('<aside class="sidebar"');
+  shell.innerHTML = html;
+  shell.className = 'shell';
+  if(R[key].after) R[key].after(arg);
+  document.title = 'Digital Detective — ' + (key||'Beranda');
+}
+let lastKey = null;
+window.addEventListener('hashchange', () => { render(); const k=location.hash; if(k!==lastKey){ window.scrollTo({top:0}); lastKey=k; } });
+render();
+</script>
+</body>
+</html>
